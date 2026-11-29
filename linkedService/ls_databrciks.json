@@ -12,12 +12,7 @@
 					"type": "LinkedServiceReference"
 				},
 				"secretName": "adf-access-token"
-			},
-			"newClusterNodeType": "Standard_DS4_v2",
-			"newClusterNumOfWorker": "1",
-			"newClusterVersion": "14.3.x-scala2.12",
-			"clusterOption": "Fixed",
-			"newClusterInitScripts": []
+			}
 		}
 	}
 }
