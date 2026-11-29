@@ -43,7 +43,7 @@
 				"typeProperties": {
 					"variableName": "start time",
 					"value": {
-						"value": "@formatDateTime(utcNow(),'yyyy-MM-dd Thh:mm:ss')",
+						"value": "@formatDateTime(utcNow(),'yyyy-MM-dd THH:mm:ss')",
 						"type": "Expression"
 					}
 				}
@@ -122,13 +122,161 @@
 				]
 			},
 			{
+				"name": "landing_to_silver_job",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "Copy data1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "969203826381797",
+					"jobParameters": {
+						"source_system": {
+							"value": "@activity('Read table details').output.value[0].source_system",
+							"type": "Expression"
+						},
+						"table_name": {
+							"value": "@activity('Read table details').output.value[0].source_table_name",
+							"type": "Expression"
+						},
+						"landing_timestamp": {
+							"value": "@variables('start time')",
+							"type": "Expression"
+						},
+						"source_file_format": {
+							"value": "@coalesce(activity('Read table details').output.value[0].source_file_format, 'parquet')",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_databrciks",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "get_run",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "get_token",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": true
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "GET",
+					"headers": {
+						"Authorization": {
+							"value": "@concat('Bearer ', activity('get_token').output.value)",
+							"type": "Expression"
+						}
+					},
+					"url": {
+						"value": "@concat('https://adb-7405615992705432.12.azuredatabricks.net/api/2.1/jobs/runs/get?run_id=', activity('landing_to_silver_job').output.runId)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "get_out_put",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "get_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": true
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "GET",
+					"headers": {
+						"Authorization": {
+							"value": "@concat('Bearer ', activity('get_token').output.value)",
+							"type": "Expression"
+						}
+					},
+					"url": {
+						"value": "@concat('https://adb-7405615992705432.12.azuredatabricks.net/api/2.1/jobs/runs/get-output?run_id=', activity('get_run').output.tasks[0].run_id)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Update_success_status_copy",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "get_out_put",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "ls_azure_sql",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "update ctrl.audit_log\nset status = 'SUCCESS', end_time = SYSUTCDATETIME(), records_written = @{int(activity('get_out_put').output.notebook_output.result)}\nwhere adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{pipeline().parameters.table_id}",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
 				"name": "Update_failed_status",
 				"type": "Script",
 				"dependsOn": [
 					{
-						"activity": "landing_to_silver_job",
+						"activity": "Update_success_status_copy",
 						"dependencyConditions": [
-							"Failed"
+							"Failed",
+							"Skipped"
 						]
 					}
 				],
@@ -158,35 +306,8 @@
 				}
 			},
 			{
-				"name": "landing_to_silver_job",
-				"type": "DatabricksJob",
-				"dependsOn": [
-					{
-						"activity": "Copy data1",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"jobId": "969203826381797"
-				},
-				"linkedServiceName": {
-					"referenceName": "ls_databrciks",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
-				"name": "Update_success_status_copy",
-				"type": "Script",
+				"name": "get_token",
+				"type": "WebActivity",
 				"dependsOn": [
 					{
 						"activity": "landing_to_silver_job",
@@ -199,25 +320,17 @@
 					"timeout": "0.12:00:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
+					"secureOutput": true,
 					"secureInput": false
 				},
 				"userProperties": [],
-				"linkedServiceName": {
-					"referenceName": "ls_azure_sql",
-					"type": "LinkedServiceReference"
-				},
 				"typeProperties": {
-					"scripts": [
-						{
-							"type": "NonQuery",
-							"text": {
-								"value": "update ctrl.audit_log\nset status = 'SUCCESS', end_time = SYSUTCDATETIME()\nwhere adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{pipeline().parameters.table_id}",
-								"type": "Expression"
-							}
-						}
-					],
-					"scriptBlockExecutionTimeout": "02:00:00"
+					"method": "GET",
+					"url": "https://ncaresync-kv.vault.azure.net/secrets/databricks-token?api-version=7.4",
+					"authentication": {
+						"type": "MSI",
+						"resource": "https://vault.azure.net"
+					}
 				}
 			}
 		],
