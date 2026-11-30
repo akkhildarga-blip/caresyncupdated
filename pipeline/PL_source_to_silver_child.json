@@ -328,7 +328,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"method": "GET",
-					"url": "https://ncaresync-kv.vault.azure.net/secrets/databricks-token?api-version=7.4",
+					"url": "https://ncaresync-kv.vault.azure.net/secrets/adf-web-token/6dd524c855314eaf8622413e435579a6",
 					"authentication": {
 						"type": "MSI",
 						"resource": "https://vault.azure.net"
