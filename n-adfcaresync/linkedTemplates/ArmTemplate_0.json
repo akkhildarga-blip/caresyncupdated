@@ -744,7 +744,7 @@
 													"type": "DatasetReference",
 													"parameters": {
 														"folder": {
-															"value": "@activity('Read table details').output.value[0].source_path",
+															"value": "@activity('Read table details').output.value[0].source_system",
 															"type": "Expression"
 														},
 														"container": "source"
