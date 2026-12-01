@@ -684,11 +684,11 @@
 				"parameters": {
 					"table_id": {
 						"type": "string",
-						"defaultValue": "1"
+						"defaultValue": "0"
 					},
 					"adf_run_id": {
 						"type": "string",
-						"defaultValue": "a3"
+						"defaultValue": "a"
 					}
 				},
 				"variables": {
@@ -874,15 +874,15 @@
 				"parameters": {
 					"source_system": {
 						"type": "string",
-						"defaultValue": "lab_results"
+						"defaultValue": "adls_csv"
 					},
 					"adf_run_id": {
 						"type": "string",
-						"defaultValue": "a16"
+						"defaultValue": "a"
 					},
 					"only_table_id": {
 						"type": "string",
-						"defaultValue": "5"
+						"defaultValue": "0"
 					}
 				},
 				"variables": {
