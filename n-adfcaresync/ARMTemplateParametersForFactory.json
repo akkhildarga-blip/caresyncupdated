@@ -28,6 +28,12 @@
 		},
 		"ls_postgres_sql_properties_typeProperties_username": {
 			"value": "neondb_owner"
+		},
+		"trigger1_properties_PL_event_trigger_file_arrival_parameters_pFileName": {
+			"value": "@triggerBody().fileName"
+		},
+		"trigger1_properties_typeProperties_scope": {
+			"value": "/subscriptions/2174784c-14ee-4d3c-b27d-b0c9dcfa1972/resourceGroups/newrecaresync/providers/Microsoft.Storage/storageAccounts/caresyncmain"
 		}
 	}
 }
