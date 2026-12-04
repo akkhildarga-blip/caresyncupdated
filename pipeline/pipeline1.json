@@ -19,17 +19,16 @@
 						"referenceName": "ds_csv_binary",
 						"type": "DatasetReference",
 						"parameters": {
-							"folder": "source",
-							"container": "lab_results"
+							"folder": "lab_results",
+							"container": "source"
 						}
 					},
 					"fieldList": [
-						"exists",
-						"childItems",
-						"itemName"
+						"childItems"
 					],
 					"storeSettings": {
 						"type": "AzureBlobFSReadSettings",
+						"recursive": true,
 						"enablePartitionDiscovery": false
 					},
 					"formatSettings": {
@@ -83,6 +82,7 @@
 								],
 								"storeSettings": {
 									"type": "AzureBlobFSReadSettings",
+									"recursive": true,
 									"enablePartitionDiscovery": false
 								},
 								"formatSettings": {
@@ -159,7 +159,8 @@
 													"file_name": {
 														"value": "@item().name",
 														"type": "Expression"
-													}
+													},
+													"container": "source"
 												}
 											}
 										],
