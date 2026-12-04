@@ -22,7 +22,8 @@
 							"file_name": {
 								"value": "@pipeline().parameters.pFileName",
 								"type": "Expression"
-							}
+							},
+							"container": "source"
 						}
 					},
 					"fieldList": [
@@ -31,6 +32,7 @@
 					],
 					"storeSettings": {
 						"type": "AzureBlobFSReadSettings",
+						"recursive": true,
 						"enablePartitionDiscovery": false
 					},
 					"formatSettings": {
