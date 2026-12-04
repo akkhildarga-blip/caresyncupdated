@@ -136,8 +136,7 @@
 		],
 		"parameters": {
 			"pFileName": {
-				"type": "string",
-				"defaultValue": "@triggerBody().fileName"
+				"type": "string"
 			}
 		},
 		"annotations": []
