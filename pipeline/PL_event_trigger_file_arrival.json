@@ -1,0 +1,11 @@
+{
+	"name": "PL_event_trigger_file_arrival",
+	"properties": {
+		"parameters": {
+			"pFileName": {
+				"type": "string"
+			}
+		},
+		"annotations": []
+	}
+}
