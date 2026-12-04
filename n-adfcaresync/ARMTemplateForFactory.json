@@ -46,6 +46,14 @@
 		"trigger1_properties_typeProperties_scope": {
 			"type": "string",
 			"defaultValue": "/subscriptions/2174784c-14ee-4d3c-b27d-b0c9dcfa1972/resourceGroups/newrecaresync/providers/Microsoft.Storage/storageAccounts/caresyncmain"
+		},
+		"trigger2_properties_PL_event_trigger_file_arrival_parameters_pFileName": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"trigger2_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/2174784c-14ee-4d3c-b27d-b0c9dcfa1972/resourceGroups/newrecaresync/providers/Microsoft.Storage/storageAccounts/caresyncmain"
 		}
 	},
 	"variables": {
@@ -1582,6 +1590,39 @@
 					"blobPathEndsWith": ".csv",
 					"ignoreEmptyBlobs": true,
 					"scope": "[parameters('trigger1_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/PL_event_trigger_file_arrival')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/trigger2')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Stopped",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "PL_event_trigger_file_arrival",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"pFileName": "[parameters('trigger2_properties_PL_event_trigger_file_arrival_parameters_pFileName')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/source/blobs/",
+					"blobPathEndsWith": ".csv",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('trigger2_properties_typeProperties_scope')]",
 					"events": [
 						"Microsoft.Storage.BlobCreated"
 					]
