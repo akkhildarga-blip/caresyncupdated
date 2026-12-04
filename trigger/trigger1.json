@@ -8,6 +8,9 @@
 				"pipelineReference": {
 					"referenceName": "PL_event_trigger_file_arrival",
 					"type": "PipelineReference"
+				},
+				"parameters": {
+					"pFileName": "@triggerBody().fileName"
 				}
 			}
 		],
