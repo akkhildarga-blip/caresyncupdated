@@ -54,6 +54,14 @@
 		"trigger2_properties_typeProperties_scope": {
 			"type": "string",
 			"defaultValue": "/subscriptions/2174784c-14ee-4d3c-b27d-b0c9dcfa1972/resourceGroups/newrecaresync/providers/Microsoft.Storage/storageAccounts/caresyncmain"
+		},
+		"trigger3_properties_PL_event_trigger_file_arrival_parameters_pFileName": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"trigger3_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/2174784c-14ee-4d3c-b27d-b0c9dcfa1972/resourceGroups/newrecaresync/providers/Microsoft.Storage/storageAccounts/caresyncmain"
 		}
 	},
 	"variables": {
@@ -203,8 +211,7 @@
 				},
 				"parameters": {
 					"pFileName": {
-						"type": "string",
-						"defaultValue": "@triggerBody().fileName"
+						"type": "string"
 					}
 				},
 				"annotations": []
@@ -1624,6 +1631,39 @@
 					"blobPathEndsWith": ".csv",
 					"ignoreEmptyBlobs": true,
 					"scope": "[parameters('trigger2_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/PL_event_trigger_file_arrival')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/trigger3')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "PL_event_trigger_file_arrival",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"pFileName": "[parameters('trigger3_properties_PL_event_trigger_file_arrival_parameters_pFileName')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/source/blobs/lab_results/",
+					"blobPathEndsWith": ".csv",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('trigger3_properties_typeProperties_scope')]",
 					"events": [
 						"Microsoft.Storage.BlobCreated"
 					]
