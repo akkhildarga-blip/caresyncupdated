@@ -1,0 +1,169 @@
+{
+	"name": "PL_raw_late_arrival",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lk_read_orders",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "Ds_raw_late_arrival",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "Sv_total_records",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Lk_read_orders",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "TotalRecords",
+					"value": {
+						"value": "@length(activity('Lk_read_orders').output.value)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "If_Check_Records",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "Sv_total_records",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@greater(variables('TotalRecords'), 0)",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "Sv_start_date",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "vstartdate",
+								"value": {
+									"value": "@formatDateTime(\n    addDays(\n        if(\n            empty(pipeline().parameters.prundays),\n            utcNow(),\n            pipeline().parameters.prundays\n        ),\n        sub(1, int(pipeline().parameters.pLookbackdays))\n    ),\n    'yyyy-MM-dd'\n)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "Sv_end_date",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "Sv_start_date",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "venddate",
+								"value": {
+									"value": "@formatDateTime(\n    if(\n        empty(pipeline().parameters.prundays),\n        utcNow(),\n        pipeline().parameters.prundays\n    ),\n    'yyyy-MM-dd'\n    )",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "FL_Filter_Lookback_Orders",
+							"type": "Filter",
+							"dependsOn": [
+								{
+									"activity": "Sv_end_date",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"items": {
+									"value": "@activity('Lk_read_orders').output.value",
+									"type": "Expression"
+								},
+								"condition": {
+									"value": "@and(\ngreaterOrEquals(item().order_date,variables('vstartdate')),\nlessOrEquals(item().order_date, variables('vEndDate'))\n)",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"pLookbackdays": {
+				"type": "string",
+				"defaultValue": "3"
+			},
+			"prundays": {
+				"type": "string",
+				"defaultValue": "2026-12-04"
+			}
+		},
+		"variables": {
+			"TotalRecords": {
+				"type": "Integer"
+			},
+			"vstartdate": {
+				"type": "String"
+			},
+			"venddate": {
+				"type": "String"
+			}
+		},
+		"annotations": []
+	}
+}
